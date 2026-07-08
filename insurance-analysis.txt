@@ -1,0 +1,489 @@
+This is a good assessment because it tests several practical AI engineering skills in a small project:
+
+* Document processing
+* Information extraction
+* Rule-based reasoning
+* LLM integration
+* JSON generation
+* Agent workflow
+
+Since you've already worked with **FastAPI, Gemini API, LangChain, RAG, Python**, I'd build this in a production-style way rather than writing one large Python script.
+
+---
+
+# Overall Architecture
+
+```text
+                   FNOL PDF/TXT
+                        │
+                        ▼
+              Document Loader
+         (PDFPlumber / PyPDF2 / TXT)
+                        │
+                        ▼
+                Text Extraction
+                        │
+                        ▼
+          LLM Field Extraction Agent
+               (Gemini 2.5 Flash)
+                        │
+                        ▼
+             Structured JSON Output
+                        │
+                        ▼
+           Validation / Rule Engine
+        (Missing fields + Consistency)
+                        │
+                        ▼
+              Routing Decision Engine
+                        │
+                        ▼
+             Explanation Generator
+                        │
+                        ▼
+                  Final JSON
+```
+
+---
+
+# Project Structure
+
+```
+insurance-claims-agent/
+
+│
+├── app.py
+│
+├── config.py
+│
+├── requirements.txt
+│
+├── sample_documents/
+│      claim1.pdf
+│      claim2.txt
+│      claim3.pdf
+│
+├── prompts/
+│      extraction_prompt.txt
+│
+├── services/
+│      parser.py
+│      extractor.py
+│      validator.py
+│      router.py
+│      explanation.py
+│
+├── models/
+│      schemas.py
+│
+├── utils/
+│      pdf_loader.py
+│      text_loader.py
+│
+└── output/
+       result.json
+```
+
+---
+
+# Step 1
+
+## Read PDF / TXT
+
+### PDF
+
+```python
+import pdfplumber
+
+def read_pdf(path):
+    text = ""
+
+    with pdfplumber.open(path) as pdf:
+        for page in pdf.pages:
+            text += page.extract_text()
+
+    return text
+```
+
+---
+
+### TXT
+
+```python
+def read_txt(path):
+
+    with open(path,"r") as file:
+        return file.read()
+```
+
+---
+
+# Step 2
+
+## Extract Fields using Gemini
+
+Prompt:
+
+```
+Extract the following fields.
+
+Policy Number
+Policyholder Name
+Effective Dates
+
+Incident Date
+Incident Time
+Incident Location
+Incident Description
+
+Claimant
+Third Parties
+Contact Details
+
+Asset Type
+Asset ID
+Estimated Damage
+
+Claim Type
+Attachments
+Initial Estimate
+
+Return ONLY JSON.
+
+If any field is missing return null.
+```
+
+Gemini returns
+
+```json
+{
+ "policy_number":"P123456",
+ "policyholder_name":"John Doe",
+ "effective_dates":"Jan 2025 - Jan 2026",
+
+ "incident_date":"12 May 2026",
+ "incident_time":"8 PM",
+ "incident_location":"Dallas",
+
+ "description":"Vehicle hit from rear.",
+
+ "claimant":"John Doe",
+
+ "third_parties":"Jane Smith",
+
+ "contact_details":"987654321",
+
+ "asset_type":"Car",
+
+ "asset_id":"CAR-129",
+
+ "estimated_damage":18000,
+
+ "claim_type":"vehicle",
+
+ "attachments":"Photos",
+
+ "initial_estimate":17000
+}
+```
+
+---
+
+# Step 3
+
+## Validation Agent
+
+Now check every required field.
+
+```python
+mandatory_fields = [
+
+"policy_number",
+"policyholder_name",
+"incident_date",
+"incident_time",
+"incident_location",
+"description",
+"claimant",
+"asset_type",
+"asset_id",
+"estimated_damage",
+"claim_type",
+"attachments",
+"initial_estimate"
+
+]
+```
+
+Validation
+
+```python
+missing=[]
+
+for field in mandatory_fields:
+
+    if extracted[field] is None:
+        missing.append(field)
+```
+
+---
+
+# Step 4
+
+## Routing Engine
+
+Simple business rules.
+
+```python
+description = extracted["description"].lower()
+
+damage = extracted["estimated_damage"]
+
+claim_type = extracted["claim_type"].lower()
+```
+
+---
+
+### Rule 1
+
+```python
+if len(missing)>0:
+
+    route="Manual Review"
+
+    reason="Mandatory fields missing."
+```
+
+---
+
+### Rule 2
+
+```python
+elif any(word in description for word in
+["fraud","staged","inconsistent"]):
+
+    route="Investigation"
+
+    reason="Fraud indicators detected."
+```
+
+---
+
+### Rule 3
+
+```python
+elif claim_type=="injury":
+
+    route="Specialist Queue"
+
+    reason="Injury claims handled by specialists."
+```
+
+---
+
+### Rule 4
+
+```python
+elif damage<25000:
+
+    route="Fast Track"
+
+    reason="Damage below threshold."
+```
+
+---
+
+### Else
+
+```python
+else:
+
+    route="Standard Processing"
+
+    reason="Default workflow."
+```
+
+---
+
+# Step 5
+
+## Final JSON
+
+```json
+{
+    "extractedFields":
+    {
+        ...
+    },
+
+    "missingFields":
+    [
+        "attachments"
+    ],
+
+    "recommendedRoute":"Manual Review",
+
+    "reasoning":"Mandatory attachment missing."
+}
+```
+
+---
+
+# FastAPI Endpoint
+
+```python
+@app.post("/process-claim")
+```
+
+Upload
+
+↓
+
+Extract Text
+
+↓
+
+Gemini
+
+↓
+
+Validation
+
+↓
+
+Routing
+
+↓
+
+Return JSON
+
+Example
+
+```python
+@app.post("/process-claim")
+async def process(file: UploadFile):
+
+    text = load_document(file)
+
+    extracted = extract_fields(text)
+
+    missing = validate(extracted)
+
+    route,reason = route_claim(extracted,missing)
+
+    return {
+
+        "extractedFields": extracted,
+
+        "missingFields": missing,
+
+        "recommendedRoute": route,
+
+        "reasoning": reason
+    }
+```
+
+---
+
+# Pydantic Model
+
+```python
+class ClaimResponse(BaseModel):
+
+    extractedFields: dict
+
+    missingFields: list[str]
+
+    recommendedRoute: str
+
+    reasoning: str
+```
+
+---
+
+# Recommended Libraries
+
+| Purpose               | Library              |
+| --------------------- | -------------------- |
+| API                   | FastAPI              |
+| LLM                   | Gemini 2.5 Flash API |
+| PDF Reading           | pdfplumber           |
+| TXT Reading           | built-in `open()`    |
+| Validation            | Pydantic             |
+| Environment Variables | python-dotenv        |
+| JSON Handling         | json                 |
+| HTTP Server           | Uvicorn              |
+
+---
+
+# Sample Flow
+
+```
+Upload Claim PDF
+          │
+          ▼
+Read Document
+          │
+          ▼
+Extract Text
+          │
+          ▼
+Gemini Extraction
+          │
+          ▼
+JSON
+          │
+          ▼
+Field Validation
+          │
+          ▼
+Rule Engine
+          │
+          ▼
+Reason Generator
+          │
+          ▼
+Return JSON
+```
+
+---
+
+# Suggested Enhancements (to stand out)
+
+To make your submission look more like a production AI agent rather than a simple script:
+
+* **Confidence scores:** Have the LLM return a confidence value for each extracted field and send low-confidence fields to manual review.
+* **Schema validation:** Validate the LLM output against a Pydantic model and normalize values (e.g., convert dates to `YYYY-MM-DD`, parse currency into numbers).
+* **Consistency checks:** Detect issues such as an incident date outside the policy effective period, or an initial estimate significantly higher than the estimated damage.
+* **Logging:** Record processing time, extracted fields, routing decision, and any validation errors for auditing.
+* **Prompt management:** Keep prompts in separate files so they're easy to update without changing code.
+* **Testing:** Add a few unit tests for the routing rules and validator.
+
+### Bonus Architecture
+
+```text
+                Upload PDF/TXT
+                      │
+                      ▼
+              Document Parser
+                      │
+                      ▼
+          Gemini Extraction Agent
+                      │
+                      ▼
+        Pydantic Schema Validation
+                      │
+                      ▼
+      Consistency & Missing Field Check
+                      │
+                      ▼
+           Business Rule Engine
+                      │
+                      ▼
+        Explanation/Reasoning Generator
+                      │
+                      ▼
+             JSON Response + Logs
+```
+
+This design closely mirrors how document-processing pipelines are implemented in enterprise insurance and financial services, while remaining lightweight enough to complete within an assessment.

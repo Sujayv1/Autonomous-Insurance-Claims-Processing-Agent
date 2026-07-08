@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Claims Processing Agent</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="light-mode">
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="logo-text">
+                    <h1>Insurance Claims</h1>
+                    <span>AI-Powered Extraction & Routing Engine</span>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="status-indicator">
+                    <span class="status-dot green"></span>
+                    <span class="status-text">System Active</span>
+                </div>
+                <div class="theme-toggle-container">
+                    <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle Theme">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="app-main">
+            <!-- Hero Introduction -->
+            <section class="hero-section">
+                <div class="hero-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Claim Processing Platform</div>
+                <h2>The Right Place for Your Insurance Claim</h2>
+                <p class="hero-lead">Process your insurance claims fast, securely, and backed by advanced AI analysis. Automate policy reviews, validate consistency rules, and reduce manual human processing effort by <strong>70%</strong>.</p>
+                
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <div class="stat-num">70%</div>
+                        <div class="stat-label">Human Effort Reduced</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num">Sub-Sec</div>
+                        <div class="stat-label">Analysis Latency</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num">100%</div>
+                        <div class="stat-label">Secured & AI-Backed</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Centered Portal Entry Section -->
+            <section class="portal-entry-section">
+                <div class="upload-card card">
+                    <div class="upload-container-full">
+                        <div id="drop-zone" class="drop-zone">
+                            <div class="drop-zone-content">
+                                <div class="pulse-upload-icon">
+                                    <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                                </div>
+                                <h3>Drag & drop your claim file here</h3>
+                                <p>Supports .txt and .pdf documents</p>
+                                <span class="or-separator">or</span>
+                                <button id="file-select-btn" class="btn btn-primary">Browse Files</button>
+                                <input type="file" id="file-input" accept=".txt,.pdf" style="display: none;">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="samples-container-full">
+                        <div class="samples-divider">
+                            <span>check samples below to get to know how it works</span>
+                        </div>
+                        <div class="sample-buttons">
+                            <button class="btn btn-outline sample-btn" data-sample="claim1_fast_track.txt">
+                                <i class="fa-solid fa-car-side"></i> Car Dent (Fast Track)
+                            </button>
+                            <button class="btn btn-outline sample-btn" data-sample="claim2_manual_review.txt">
+                                <i class="fa-solid fa-house-chimney"></i> Storm Damage (Missing Fields)
+                            </button>
+                            <button class="btn btn-outline sample-btn" data-sample="claim3_specialist.txt">
+                                <i class="fa-solid fa-user-doctor"></i> Whiplash (Injury Specialist)
+                            </button>
+                            <button class="btn btn-outline sample-btn" data-sample="claim4_investigation.txt">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i> Alley Incident (Fraud Investigation)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Processing Pipeline Overlay (Hidden by default) -->
+            <div id="loading-overlay" class="loading-overlay hidden">
+                <!-- Backward compatibility element to prevent JS null errors -->
+                <span id="loading-text" style="display: none;"></span>
+                
+                <div class="pipeline-container">
+                    <div class="pipeline-header">
+                        <div class="pipeline-icon-wrapper">
+                            <i class="fa-solid fa-gears fa-spin"></i>
+                        </div>
+                        <h3>AI Processing Pipeline</h3>
+                        <p>Executing document extraction & business rules</p>
+                    </div>
+                    
+                    <div class="pipeline-steps">
+                        <!-- Step 1 -->
+                        <div id="step-upload" class="pipeline-step pending">
+                            <div class="step-dot"></div>
+                            <div class="step-info">
+                                <span class="step-title">Upload & Parse Document</span>
+                                <span class="step-desc">Reading text and structure</span>
+                            </div>
+                            <div class="step-status"></div>
+                        </div>
+                        
+                        <!-- Step 2 -->
+                        <div id="step-extract" class="pipeline-step pending">
+                            <div class="step-dot"></div>
+                            <div class="step-info">
+                                <span class="step-title">AI Field Extraction (Gemini)</span>
+                                <span class="step-desc">Identifying policies, amounts, and dates</span>
+                            </div>
+                            <div class="step-status"></div>
+                        </div>
+                        
+                        <!-- Step 3 -->
+                        <div id="step-analyze" class="pipeline-step pending">
+                            <div class="step-dot"></div>
+                            <div class="step-info">
+                                <span class="step-title">Business & Consistency Audit</span>
+                                <span class="step-desc">Validating rules and routing path</span>
+                            </div>
+                            <div class="step-status"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Processing Dashboard (Visible after file load) -->
+            <section id="dashboard-section" class="dashboard-section hidden">
+                <div class="dashboard-grid">
+                    
+                    <!-- Column 1: Document Viewer -->
+                    <div class="grid-col card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-file-lines"></i> Original Document</h3>
+                            <button id="clear-btn" class="btn btn-icon-text text-danger" title="Clear Document">
+                                <i class="fa-solid fa-trash-can"></i> Clear
+                            </button>
+                        </div>
+                        <div class="card-body document-viewer-body">
+                            <pre id="raw-document-text" class="raw-text-content"></pre>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Extracted Fields Form -->
+                    <div class="grid-col card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-list-check"></i> Extracted Data</h3>
+                            <button id="save-fields-btn" class="btn btn-sm btn-secondary">
+                                <i class="fa-solid fa-rotate"></i> Re-Calculate Route
+                            </button>
+                        </div>
+                        <div class="card-body form-body">
+                            <form id="extracted-fields-form">
+                                <div class="form-group-row">
+                                    <div class="form-group">
+                                        <label for="policy_number">Policy Number <span class="required">*</span></label>
+                                        <input type="text" id="policy_number" name="policy_number">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="policyholder_name">Policyholder <span class="required">*</span></label>
+                                        <input type="text" id="policyholder_name" name="policyholder_name">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="effective_dates">Policy Effective Dates</label>
+                                    <input type="text" id="effective_dates" name="effective_dates" placeholder="e.g., Jan 2026 - Jan 2027">
+                                </div>
+
+                                <div class="form-group-row">
+                                    <div class="form-group">
+                                        <label for="claimant">Claimant <span class="required">*</span></label>
+                                        <input type="text" id="claimant" name="claimant">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="contact_details">Contact Details</label>
+                                        <input type="text" id="contact_details" name="contact_details">
+                                    </div>
+                                </div>
+
+                                <div class="form-group-row">
+                                    <div class="form-group">
+                                        <label for="incident_date">Incident Date <span class="required">*</span></label>
+                                        <input type="text" id="incident_date" name="incident_date">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="incident_time">Incident Time <span class="required">*</span></label>
+                                        <input type="text" id="incident_time" name="incident_time">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="incident_location">Incident Location <span class="required">*</span></label>
+                                    <input type="text" id="incident_location" name="incident_location">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="description">Incident Description <span class="required">*</span></label>
+                                    <textarea id="description" name="description" rows="3"></textarea>
+                                </div>
+
+                                <div class="form-group-row">
+                                    <div class="form-group">
+                                        <label for="asset_type">Asset Type <span class="required">*</span></label>
+                                        <input type="text" id="asset_type" name="asset_type">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="asset_id">Asset ID <span class="required">*</span></label>
+                                        <input type="text" id="asset_id" name="asset_id">
+                                    </div>
+                                </div>
+
+                                <div class="form-group-row">
+                                    <div class="form-group">
+                                        <label for="estimated_damage">Estimated Damage ($) <span class="required">*</span></label>
+                                        <input type="number" id="estimated_damage" name="estimated_damage" step="0.01">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="initial_estimate">Initial Estimate ($) <span class="required">*</span></label>
+                                        <input type="number" id="initial_estimate" name="initial_estimate" step="0.01">
+                                    </div>
+                                </div>
+
+                                <div class="form-group-row">
+                                    <div class="form-group">
+                                        <label for="claim_type">Claim Type <span class="required">*</span></label>
+                                        <input type="text" id="claim_type" name="claim_type">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="attachments">Attachments <span class="required">*</span></label>
+                                        <input type="text" id="attachments" name="attachments">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="third_parties">Third Parties</label>
+                                    <input type="text" id="third_parties" name="third_parties">
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Routing & Validation Panel -->
+                    <div class="grid-col routing-validation-col">
+                        <!-- Routing Recommendation Card -->
+                        <div class="card routing-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-route"></i> Recommendation</h3>
+                            </div>
+                            <div class="card-body text-center">
+                                <div class="route-badge-container">
+                                    <span id="route-badge" class="route-badge badge-pending">PENDING</span>
+                                </div>
+                                <div class="route-reasoning-container">
+                                    <p id="route-reasoning">No document loaded yet.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Auditing Alerts -->
+                        <div class="card validation-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-circle-exclamation"></i> Business & Validation Rules</h3>
+                            </div>
+                            <div class="card-body alerts-body">
+                                <div id="missing-fields-alert" class="alert alert-warning hidden">
+                                    <div class="alert-title">
+                                        <i class="fa-solid fa-triangle-exclamation"></i>
+                                        <span>Missing Mandatory Fields</span>
+                                    </div>
+                                    <ul id="missing-fields-list"></ul>
+                                </div>
+                                
+                                <div id="consistency-alerts-container">
+                                    <!-- Dynamic consistency warnings go here -->
+                                </div>
+                                
+                                <div id="all-pass-alert" class="alert alert-success">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span>All mandatory fields present. No consistency issues detected.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Technical Audit Details -->
+                        <div class="card audit-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-gauge-high"></i> Execution Metrics</h3>
+                            </div>
+                            <div class="card-body metrics-body">
+                                <div class="metric-item">
+                                    <span class="metric-label">Extraction Mode:</span>
+                                    <span id="metric-mode" class="metric-value">-</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Processing Time:</span>
+                                    <span id="metric-latency" class="metric-value">-</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Confidence Score:</span>
+                                    <div class="metric-value confidence-container">
+                                        <span id="metric-confidence">-</span>
+                                        <div class="progress-bar-container">
+                                            <div id="confidence-bar" class="progress-bar" style="width: 0%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                 <div class="metric-item">
+                                     <span class="metric-label">Timestamp:</span>
+                                     <span id="metric-timestamp" class="metric-value">-</span>
+                                 </div>
+                                 <div class="json-actions" style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: center;">
+                                     <button id="view-json-btn" class="btn btn-secondary btn-sm" style="width: 100%;" type="button">
+                                         <i class="fa-solid fa-code"></i> View Raw JSON Response
+                                     </button>
+                                 </div>
+                             </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="app-footer">
+            <p>&copy; 2026 Insurance Claims. Powered by Gemini 2.5 Flash.</p>
+        </footer>
+    </div>
+
+    <!-- JSON Viewer Modal -->
+    <div id="json-modal" class="loading-overlay hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(15, 23, 42, 0.7); z-index: 1000; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
+        <div class="card" style="width: 90%; max-width: 650px; margin: 0 auto; display: flex; flex-direction: column; max-height: 80vh; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+            <div class="card-header" style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; color: var(--color-primary-light);"><i class="fa-solid fa-code"></i> Raw JSON Response</h3>
+                <button id="close-json-modal-btn" class="btn btn-icon-text" style="color: var(--text-secondary); background: none; border: none; cursor: pointer;" type="button">
+                    <i class="fa-solid fa-xmark" style="font-size: 1.2rem;"></i>
+                </button>
+            </div>
+            <div class="card-body" style="overflow-y: auto; flex-grow: 1; padding: 1.25rem; background-color: var(--bg-primary);">
+                <pre id="json-modal-content" style="font-family: 'Consolas', 'Courier New', monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-all; color: var(--text-secondary); margin: 0;"></pre>
+            </div>
+            <div class="card-header" style="border-top: 1px solid var(--border-color); border-bottom: none; display: flex; justify-content: flex-end; gap: 0.5rem; padding: 0.75rem 1.25rem;">
+                <button id="copy-json-btn" class="btn btn-secondary btn-sm" type="button">
+                    <i class="fa-solid fa-copy"></i> Copy to Clipboard
+                </button>
+                <button id="close-json-btn-footer" class="btn btn-primary btn-sm" type="button">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+Policy Number: P772911
+Policyholder Name: Marcus Sterling
+Effective Dates: Nov 2025 - Nov 2026
+Incident Date: 05 Jun 2026
+Incident Time: 23:30
+Incident Location: Las Vegas, NV
+Claimant: Marcus Sterling
+Contact Details: 702-555-1102
+Asset Type: Car
+Asset ID: VIN-778899Z
+Estimated Damage: $45,000
+Claim Type: Vehicle
+Attachments: 2 Photos of damage
+Initial Estimate: $4,000
+
+Description:
+The vehicle was allegedly hit while parked in a dark alley. However, some of the damage marks look inconsistent with a collision and there are concerns that this might be a staged incident or fraud-related issue.

@@ -1,0 +1,37 @@
+Policy Number: POL-2026-1003
+
+Policyholder Name:
+Robert Johnson
+
+Incident Date:
+07-Jul-2026
+
+Incident Time:
+09:00 PM
+
+Location:
+Hyderabad
+
+Description:
+The accident appears staged and there are inconsistent statements from witnesses.
+
+Claimant:
+Robert Johnson
+
+Asset Type:
+Car
+
+Asset ID:
+TS09XX1234
+
+Estimated Damage:
+50000
+
+Claim Type:
+Vehicle Damage
+
+Attachments:
+Photos
+
+Initial Estimate:
+48000

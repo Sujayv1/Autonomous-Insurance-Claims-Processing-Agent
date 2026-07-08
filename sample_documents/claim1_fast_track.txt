@@ -1,0 +1,17 @@
+Policy Number: P100293
+Policyholder Name: Robert Chen
+Effective Dates: Jan 2026 - Jan 2027
+Incident Date: 15 Mar 2026
+Incident Time: 14:30
+Incident Location: Seattle, WA
+Claimant: Robert Chen
+Contact Details: 206-555-0198
+Asset Type: Car
+Asset ID: VIN-983274B
+Estimated Damage: $8,500
+Claim Type: Vehicle
+Attachments: 3 Photos of front bumper damage
+Initial Estimate: $8,000
+
+Description:
+I was driving along 4th Avenue in Seattle when a small deer ran into the road. I swerved slightly and brushed against a concrete barrier. The front passenger bumper is dented and scratched, and the headlight lens is cracked.

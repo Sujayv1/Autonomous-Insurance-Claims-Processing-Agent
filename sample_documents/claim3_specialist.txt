@@ -1,0 +1,17 @@
+Policy Number: P443910
+Policyholder Name: David Martinez
+Effective Dates: May 2025 - May 2026
+Incident Date: 18 Jan 2026
+Incident Time: 17:45
+Incident Location: Miami, FL
+Claimant: David Martinez
+Contact Details: 305-555-4819
+Asset Type: Car
+Asset ID: VIN-119382K
+Estimated Damage: $15,000
+Claim Type: Injury
+Attachments: Medical records, incident report
+Initial Estimate: $12,000
+
+Description:
+I was involved in a multi-car collision at an intersection. Another vehicle failed to yield and struck my driver's side. The collision caused minor whiplash and bruising, and I was taken to the clinic for a medical check-up.

@@ -1,0 +1,16 @@
+Policy Number: P882941
+Policyholder Name: Sarah Jenkins
+Effective Dates: Oct 2025 - Oct 2026
+Incident Date: 02 Feb 2026
+Incident Time: 10:15 AM
+Incident Location: Chicago, IL
+Claimant: Sarah Jenkins
+Contact Details: 312-555-9201
+Asset Type: Home
+Estimated Damage: $35,000
+Claim Type: Property
+Attachments: None
+Initial Estimate: null
+
+Description:
+A severe storm caused a large tree branch to fall onto the roof of my house, causing structural damage to the attic and water damage to the ceiling of the upper floor.
